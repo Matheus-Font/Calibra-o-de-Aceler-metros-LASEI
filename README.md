@@ -12,8 +12,8 @@ Os dois dispositivos usam um ESP32 e um MPU-6050:
 | Pasta | O que tem |
 |---|---|
 | `firmware/` | *firmware* de gravação usado nos dois dispositivos (versão 2.1) |
-| `calibracao_D1/` | registros, cadernos e resultados da calibração do D1 |
-| `calibracao_D2/` | caderno de aquisição e análise, registros e resultados da calibração do D2 |
+| `calibracao_D1/` | registros e resultados da calibração do D1, em `.csv` |
+| `calibracao_D2/` | notebook de aquisição e análise, registros e resultados da calibração do D2 |
 
 ## Firmware
 
@@ -27,27 +27,24 @@ A versão 2.1 só acrescenta o comando pela serial à versão 2, usada na calibr
 
 ## Calibração do D1 (`calibracao_D1/`)
 
-| Ensaio | Caderno | Registros |
-|---|---|---|
-| A: resposta em frequência a 1 g | `ensaio_A_v3.ipynb` | `MPU_Eixo{X,Y,Z}R{1,2,3}.csv` e `VV_Eixo{X,Y,Z}R{1,2,3}.csv` |
-| B: linearidade de amplitude a 20 Hz | `ensaio_B_v3.ipynb` | `MPU_G_R{1,2,3}.csv`, `VV_G_R1.csv` e `VV_G_R3.csv` |
-| C: varredura contínua de 100 a 50 Hz a 1 g | `ensaio_C_v3.ipynb` | `MPU_100to50R{1,2}.csv` e `VV_100to50R{1,2}.csv` |
-| D: equação de caracterização | `ensaio_D_equacao.ipynb` | resultados dos Ensaios A, B e E |
-| E: fator de escala e viés pela gravidade | `ensaio_E_gravidade.ipynb` | `Estatico1.csv` a `Estatico6.csv` |
+| Ensaio | Registros |
+|---|---|
+| A: resposta em frequência a 1 g | `MPU_Eixo{X,Y,Z}R{1,2,3}.csv` e `VV_Eixo{X,Y,Z}R{1,2,3}.csv` |
+| B: linearidade de amplitude a 20 Hz | `MPU_G_R{1,2,3}.csv`, `VV_G_R1.csv` e `VV_G_R3.csv` |
+| C: varredura contínua de 100 a 50 Hz a 1 g | `MPU_100to50R{1,2}.csv` e `VV_100to50R{1,2}.csv` |
+| D: equação de caracterização | resultados dos Ensaios A, B e E |
+| E: fator de escala e viés pela gravidade | `Estatico1.csv` a `Estatico6.csv` |
 
-- `MPU_*.csv` são as leituras do D1, e `VV_*.csv`, os registros do controlador da bancada (VibrationVIEW) com a aceleração da referência. A correção da referência pelo certificado é feita nos cadernos. `MPU_EsttX.csv` é um registro estático avulso do D1.
-- `equacao_final_MPU.ipynb` monta a equação final, eixo por eixo (`equacoes_MPU.json`), e `Resumo.ipynb` resume a calibração (`resumo_calibracao.json`). Os parâmetros do D1 usados na calibração do D2 estão em `resumo_calibracao.json`.
-- `aquisicao_calibracao.ipynb` grava o D1 pela serial, e `mpu_calib.py` reúne as funções usadas nos cadernos dos ensaios.
-- Os cadernos leem os arquivos da própria pasta. O Ensaio D usa os resultados dos Ensaios A, B e E, que devem ser rodados antes.
-- Os demais `.csv`, `.json` e `.png` são resultados e figuras gerados pelos cadernos.
+- `MPU_*.csv` são as leituras do D1, e `VV_*.csv`, os registros do controlador da bancada (VibrationVIEW) com a aceleração da referência. Os `VV_*.csv` estão sem a correção da referência pelo certificado. `MPU_EsttX.csv` é um registro estático avulso do D1.
+- Os demais `.csv` (`A_*`, `B_*`, `C_varredura.csv` e `E_orientacoes.csv`) são tabelas de resultados geradas pelos notebooks dos ensaios.
 
 ## Calibração do D2 (`calibracao_D2/`)
 
-`aquisicao_e_analise_D1_D2.ipynb` grava o D1 e o D2 ao mesmo tempo, em duas portas seriais, com um monitor ao vivo que já mostra o D1 corrigido pela equação dele. No mesmo caderno, a análise faz o estático do D2, a razão *A*₂/*A*₁ em cada patamar, a qualidade do movimento segundo a ISO 16063-21, a sensibilidade *S*₂(*f*) com incerteza e a equação final do D2.
+`aquisicao_e_analise_D1_D2.ipynb` grava o D1 e o D2 ao mesmo tempo, em duas portas seriais, com um monitor ao vivo que já mostra o D1 corrigido pela equação dele. No mesmo notebook, a análise faz o estático do D2, a razão *A*₂/*A*₁ em cada patamar, a qualidade do movimento segundo a ISO 16063-21, a sensibilidade *S*₂(*f*) com incerteza e a equação final do D2.
 
-Em `dados_D2/` estão os registros do ensaio dinâmico (`D1_Eixo*` e `D2_Eixo*`, três repetições com cada eixo do D2 na vertical, em 24/11/2026) e do estático do D2 (`D2_Estatico1` a `D2_Estatico6`, seis posições, em 27/11/2026). Também estão as saídas da análise: figuras (`D2_*.png`), tabelas (`D2_*.csv`) e a equação do D2 (`calibracao_D2.json`).
+Em `dados_D2/` estão os registros do ensaio dinâmico (`D1_Eixo*` e `D2_Eixo*`, três repetições com cada eixo do D2 na vertical, em 24/11/2026) e do estático do D2 (`D2_Estatico1` a `D2_Estatico6`, seis posições, em 27/11/2026). Também estão as tabelas de saída da análise (`D2_*.csv`). As figuras (`D2_*.png`) e a equação do D2 (`calibracao_D2.json`) são geradas de novo ao rodar a análise do notebook.
 
-O caderno está salvo com a análise desses registros, que são os resultados do relatório. A célula da aquisição não foi rodada.
+O notebook está salvo com a análise desses registros, que são os resultados do relatório. A célula da aquisição não foi rodada.
 
 ### Como usar
 
@@ -55,5 +52,5 @@ Na montagem, o D1 fica fixo de lado nos suportes laterais, com o eixo X na verti
 
 1. Instale as bibliotecas: `pip install pyserial numpy pandas scipy matplotlib`.
 2. Preencha a célula **Configuração** (portas, `PASTA` e as distâncias `DX_CM` e `Z1_CM` medidas na montagem) e rode as células **Configuração** e **Funções**.
-3. Para uma nova calibração, use uma `PASTA` nova e grave uma corrida por vez com `adquirir('EixoX')`, `adquirir('EixoY')`, `adquirir('EixoZ')` e `adquirir('Estatico')`, como descrito no início do caderno.
+3. Para uma nova calibração, use uma `PASTA` nova e grave uma corrida por vez com `adquirir('EixoX')`, `adquirir('EixoY')`, `adquirir('EixoZ')` e `adquirir('Estatico')`, como descrito no início do notebook.
 4. Rode as células da **Análise**. Para refazer a análise do relatório, pule a aquisição e mantenha `PASTA = Path('dados_D2')`.
